@@ -6,11 +6,12 @@
       super();
       this.attachShadow({ mode: 'open' });
       this.challenge = null;
+      this.demoAnswer = null;
       this.busy = false;
     }
 
     connectedCallback() {
-      this.endpoint = (this.getAttribute('endpoint') || '/api').replace(/\/$/, '');
+      this.endpoint = (this.getAttribute('endpoint') || './api').replace(/\/$/, '');
       this.theme = this.getAttribute('theme') || 'light';
       this.renderShell();
       this.loadChallenge();
@@ -40,9 +41,16 @@
       const content = this.shadowRoot.getElementById('content');
       content.innerHTML = '<p class="challenge">Loading challenge…</p>';
       try {
-        const response = await fetch(`${this.endpoint}/challenge`, { headers: { 'Accept': 'application/json' } });
-        if (!response.ok) throw new Error('Challenge unavailable');
-        this.challenge = await response.json();
+        if (this.hasAttribute('demo')) {
+          const left = Math.floor(Math.random() * 10) + 2;
+          const right = Math.floor(Math.random() * 10) + 2;
+          this.demoAnswer = String(left + right);
+          this.challenge = { id: 'demo', question: `What is ${left} + ${right}?` };
+        } else {
+          const response = await fetch(`${this.endpoint}/challenge`, { headers: { 'Accept': 'application/json' } });
+          if (!response.ok) throw new Error('Challenge unavailable');
+          this.challenge = await response.json();
+        }
         content.innerHTML = `
           <p class="challenge" id="question"></p>
           <form id="form"><div class="row"><input class="answer" id="answer" name="captcha-answer" autocomplete="off" inputmode="numeric" aria-label="Answer" placeholder="Type answer" required><button class="verify" type="submit">Verify</button></div><p class="status" id="status" aria-live="polite"></p></form>
@@ -51,7 +59,8 @@
         content.querySelector('#answer').focus();
         content.querySelector('#form').addEventListener('submit', (event) => this.verify(event));
       } catch (error) {
-        content.innerHTML = `<p class="challenge">Could not load challenge</p><p class="status error">${error.message}</p>`;
+        content.innerHTML = '<p class="challenge">Could not load challenge</p><p class="status error"></p>';
+        content.querySelector('.status').textContent = error.message;
       } finally {
         this.busy = false;
       }
@@ -70,15 +79,22 @@
       status.className = 'status';
       status.textContent = 'Checking…';
       try {
-        const response = await fetch(`${this.endpoint}/verify`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: this.challenge.id, answer: answer.value })
-        });
-        const data = await response.json();
-        if (!response.ok || !data.success) throw new Error(data.error || 'Verification failed');
+        let token;
+        if (this.hasAttribute('demo')) {
+          if (answer.value.trim() !== this.demoAnswer) throw new Error('The answer is incorrect.');
+          token = 'demo-only';
+        } else {
+          const response = await fetch(`${this.endpoint}/verify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: this.challenge.id, answer: answer.value })
+          });
+          const data = await response.json();
+          if (!response.ok || !data.success) throw new Error(data.error || 'Verification failed');
+          token = data.token;
+        }
         this.setAttribute('verified', '');
-        this.setAttribute('token', data.token);
+        this.setAttribute('token', token);
         let input = this.querySelector('input[type="hidden"]');
         if (!input) {
           input = document.createElement('input');
@@ -86,9 +102,9 @@
           input.name = this.getAttribute('name') || 'captcha-token';
           this.appendChild(input);
         }
-        input.value = data.token;
+        input.value = token;
         this.shadowRoot.getElementById('content').innerHTML = '<div class="success-box"><span aria-hidden="true">✓</span><span>Verification complete</span></div>';
-        this.dispatchEvent(new CustomEvent('captcha:verified', { detail: { token: data.token }, bubbles: true, composed: true }));
+        this.dispatchEvent(new CustomEvent('captcha:verified', { detail: { token }, bubbles: true, composed: true }));
       } catch (error) {
         status.className = 'status error';
         status.textContent = error.message;
