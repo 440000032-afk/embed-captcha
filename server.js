@@ -122,8 +122,10 @@ const server = http.createServer(async (req, res) => {
   await serveStatic(req, res);
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Embed CAPTCHA running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Embed CAPTCHA running at http://localhost:${PORT}`);
+  });
+}
 
 module.exports = { server, sign };

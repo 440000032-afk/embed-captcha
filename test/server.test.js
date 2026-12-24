@@ -1,13 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-process.env.PORT = '0';
 const { server } = require('../server.js');
 
 async function withServer(run) {
-  await new Promise((resolve) => {
-    if (server.listening) resolve();
-    else server.once('listening', resolve);
+  await new Promise((resolve, reject) => {
+    server.listen(0, '127.0.0.1');
+    server.once('listening', resolve);
+    server.once('error', reject);
   });
   const address = server.address();
   const origin = `http://127.0.0.1:${address.port}`;
