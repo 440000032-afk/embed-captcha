@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embed CAPTCHA</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#172033;background:#f5f7fb}*{box-sizing:border-box}body{margin:0}.nav{height:64px;display:flex;align-items:center;border-bottom:1px solid #e5e7eb;background:#fff}.nav-inner{width:min(1040px,calc(100% - 40px));margin:auto;display:flex;justify-content:space-between;align-items:center}.logo{font-weight:800}.logo span{color:#2563eb}.pill{font-size:12px;border:1px solid #d8deea;border-radius:999px;padding:6px 10px;color:#667085}.hero{width:min(1040px,calc(100% - 40px));margin:64px auto;display:grid;grid-template-columns:1fr 420px;gap:64px;align-items:center}.copy h1{font-size:52px;line-height:1.04;letter-spacing:-2.5px;margin:0 0 20px}.copy p{font-size:18px;line-height:1.6;color:#667085;max-width:560px}.code{margin-top:24px;border-radius:10px;background:#111827;color:#e5e7eb;padding:16px;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow:auto}.demo{border-radius:16px;background:#fff;padding:24px;border:1px solid #e5e7eb;box-shadow:0 18px 45px rgba(15,23,42,.08)}.demo h2{font-size:16px;margin:0 0 16px}@media(max-width:800px){.hero{grid-template-columns:1fr;margin-top:36px}.copy h1{font-size:40px}}
+  </style>
+</head>
+<body>
+  <nav class="nav"><div class="nav-inner"><div class="logo">embed<span>captcha</span></div><div class="pill">Privacy-friendly · no tracking</div></div></nav>
+  <main class="hero">
+    <section class="copy">
+      <h1>Add a human check in seconds.</h1>
+      <p>A lightweight, embeddable CAPTCHA widget with a tiny server API. Keep your forms bot-resistant without third-party tracking.</p>
+      <div class="code">&lt;embed-captcha endpoint="https://captcha.example.com/api"&gt;&lt;/embed-captcha&gt;<br><br>&lt;script src="https://captcha.example.com/captcha.js"&gt;&lt;/script&gt;</div>
+    </section>
+    <section class="demo">
+      <h2>Live demo</h2>
+      <embed-captcha endpoint="/api" name="captcha-token"></embed-captcha>
+    </section>
+  </main>
+  <script src="/captcha.js"></script>
+</body>
+</html>

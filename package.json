@@ -1,0 +1,13 @@
+{
+  "name": "embed-captcha",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An embeddable privacy-friendly CAPTCHA widget",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
